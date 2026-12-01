@@ -13,6 +13,19 @@ H3_CANDIDATES = (
     "封样→品位证：未封样整笔拒写正式证 vs 只落影子品位草案待封样后原子升正",
     "扣湿→交割吨：缺扣湿锁整笔拒写交割吨 vs 影子吨位草案",
     "退样复检：同事务作废正式证并开复检 vs 影子作废草案",
+    "停矿开批：停矿山新开批整笔拒写正式矿批册 vs 开批意图只落影子批草案待复役后原子升正",
+)
+
+# oreassay-15 停矿开批闸案
+MINE_OFF_CASE = "oreassay-15"
+MINE_OFF_MUTEX_KEY = "停矿开批互斥"
+MINE_OFF_ACTIONS = (
+    "mine.decommission",
+    "mine.recommission",
+    "lot.deny_mine_off",
+    "lot.shadow_draft",
+    "lot.promote_shadow",
+    "lot.open_contention_lose",
 )
 
 USERS = {

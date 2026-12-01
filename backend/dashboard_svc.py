@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from auth import current_user
-from db import PRODUCT_META, connect
+from db import PRODUCT_META, connect, rows_to_list
 from models import H3_CANDIDATES, SKELETON
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
@@ -29,6 +29,17 @@ def dashboard(user=Depends(current_user)):
         settle_posted = c("SELECT COUNT(*) FROM settle_tonnes WHERE status='posted'")
         ship_released = c("SELECT COUNT(*) FROM ship_releases WHERE status='released'")
         pending_assay = c("SELECT COUNT(*) FROM assay_runs WHERE status='running'")
+        # oreassay-15：停役矿山与待复役影子草案单列，不并入正式矿批，防总览假绿
+        inactive_mines = c("SELECT COUNT(*) FROM mines WHERE status='inactive'")
+        shadow_drafts = c(
+            "SELECT COUNT(*) FROM lot_shadow_drafts WHERE status='shadow_draft'"
+        )
+        inactive_detail = rows_to_list(
+            conn.execute(
+                "SELECT code, name, status, inactive_at FROM mines "
+                "WHERE status='inactive' ORDER BY id"
+            ).fetchall()
+        )
         return {
             "product": PRODUCT_META["name"],
             "domain": PRODUCT_META["domain"],
@@ -47,4 +58,8 @@ def dashboard(user=Depends(current_user)):
             "assay_running": pending_assay,
             "open_rejects": c("SELECT COUNT(*) FROM reject_reasays WHERE status='open'"),
             "lab_benches": c("SELECT COUNT(*) FROM lab_benches"),
+            "inactive_mines": inactive_mines,
+            "lot_shadow_drafts_pending": shadow_drafts,
+            "inactive_mine_codes": [r["code"] for r in inactive_detail],
+            "inactive_mine_detail": inactive_detail,
         }

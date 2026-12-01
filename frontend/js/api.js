@@ -30,9 +30,18 @@ window.OAApi = (function () {
     mines: () => req("/api/mines"),
     createMine: (body) => req("/api/mines", { method: "POST", body: JSON.stringify(body) }),
     suspendMine: (id) => req(`/api/mines/${id}/suspend`, { method: "POST" }),
+    // oreassay-15 停矿开批闸案：停役/复役令
+    decommissionMine: (id) => req(`/api/mines/${id}/decommission`, { method: "POST" }),
+    recommissionMine: (id) => req(`/api/mines/${id}/recommission`, { method: "POST" }),
     lots: (q) => req("/api/lots" + (q ? "?" + new URLSearchParams(q) : "")),
     createLot: (body) => req("/api/lots", { method: "POST", body: JSON.stringify(body) }),
     markAssaying: (id) => req(`/api/lots/${id}/mark-assaying`, { method: "POST" }),
+    // 乙路径：影子批草案（只落停矿山，正式批区零改）
+    shadowDrafts: () => req("/api/lots/shadow-draft"),
+    createShadowDraft: (body) => req("/api/lots/shadow-draft", { method: "POST", body: JSON.stringify(body) }),
+    promoteShadowDraft: (id) => req(`/api/lots/shadow-draft/${id}/promote`, { method: "POST" }),
+    // 停矿开批专卷审计
+    mineOffAudit: () => req("/api/audit/mine-off"),
     samples: (q) => req("/api/samples" + (q ? "?" + new URLSearchParams(q) : "")),
     registerSample: (body) => req("/api/samples", { method: "POST", body: JSON.stringify(body) }),
     sealSample: (id) => req(`/api/samples/${id}/seal`, { method: "POST" }),

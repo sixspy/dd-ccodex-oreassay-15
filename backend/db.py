@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS mines(
   ore_kind TEXT NOT NULL,
   capacity_tpy REAL NOT NULL DEFAULT 0,
   status TEXT NOT NULL,
+  inactive_at REAL,
   note TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS ore_lots(
@@ -52,6 +53,27 @@ CREATE TABLE IF NOT EXISTS ore_lots(
   sampled_at REAL,
   note TEXT NOT NULL DEFAULT ''
 );
+-- oreassay-15 乙路径：停矿山开批意图只落影子批草案，正式批区零改，待复役后原子升正
+CREATE TABLE IF NOT EXISTS lot_shadow_drafts(
+  id INTEGER PRIMARY KEY,
+  code TEXT UNIQUE NOT NULL,
+  mine_id INTEGER NOT NULL REFERENCES mines(id),
+  mine_code TEXT NOT NULL,
+  ore_kind TEXT NOT NULL,
+  gross_tonnes REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT 'shadow_draft',
+  drafted_at REAL NOT NULL,
+  drafted_by TEXT NOT NULL DEFAULT '',
+  promoted_at REAL,
+  note TEXT NOT NULL DEFAULT ''
+);
+-- oreassay-15 本地库冻结：绕过鉴权直插正式矿批册，触发器按矿山态拦停
+CREATE TRIGGER IF NOT EXISTS trg_mine_off_no_formal_lot
+BEFORE INSERT ON ore_lots
+WHEN EXISTS (SELECT 1 FROM mines WHERE id = NEW.mine_id AND status = 'inactive')
+BEGIN
+  SELECT RAISE(ABORT, '停矿山禁止新开矿批：正式矿批册冻结（oreassay-15）');
+END;
 CREATE TABLE IF NOT EXISTS sample_seals(
   id INTEGER PRIMARY KEY,
   code TEXT UNIQUE NOT NULL,
@@ -412,9 +434,18 @@ def seed(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    """轻量迁移：既有库补停役日列（新库 SCHEMA 已自带）。"""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(mines)").fetchall()}
+    if "inactive_at" not in cols:
+        conn.execute("ALTER TABLE mines ADD COLUMN inactive_at REAL")
+    conn.commit()
+
+
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        _migrate(conn)
         seed(conn)
 
 

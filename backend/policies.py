@@ -1,4 +1,4 @@
-"""业务写路径策略 — 封样、品位证、扣湿、交割、发运。"""
+"""业务写路径策略 — 封样、品位证、扣湿、交割、发运、停矿开批闸。"""
 from __future__ import annotations
 
 import sqlite3
@@ -6,6 +6,26 @@ import sqlite3
 from fastapi import HTTPException
 
 from locks import try_acquire
+from models import MINE_OFF_CASE, MINE_OFF_MUTEX_KEY
+
+
+def require_lot_mine_active(conn: sqlite3.Connection, lot_id: int) -> sqlite3.Row:
+    """封样等下游写路径跨表联检：矿批所属矿山停役则拒（矿山态×矿批联检）。"""
+    row = conn.execute(
+        "SELECT l.*, m.code mine_code, m.status mine_status, m.inactive_at "
+        "FROM ore_lots l JOIN mines m ON m.id=l.mine_id WHERE l.id=?",
+        (lot_id,),
+    ).fetchone()
+    if not row:
+        raise HTTPException(404, "矿批不存在")
+    if row["mine_status"] == "inactive":
+        day = int(row["inactive_at"]) if row["inactive_at"] else 0
+        raise HTTPException(
+            409,
+            f"矿山 {row['mine_code']} 已停役（停役日 {day}），批流止，禁止新增取样"
+            f"（{MINE_OFF_CASE}）",
+        )
+    return row
 
 
 def require_lot_open(conn: sqlite3.Connection, lot_id: int) -> sqlite3.Row:

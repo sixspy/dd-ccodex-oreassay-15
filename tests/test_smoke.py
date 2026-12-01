@@ -74,11 +74,15 @@ def test_grade_blocked_before_seal(client):
 
 def test_seal_then_official_grade(client):
     h = _login(client, "assayer", "assay123")
+    # oreassay-15：显式选用在役矿山（mine 1 可能被停矿开批案置 inactive）
+    mines = client.get("/api/mines", headers=h).json()
+    active_mine = next(m for m in mines if m["status"] == "active")
     code = f"SMP-T-{int(time.time())}"
     lot = client.post(
         "/api/lots",
         headers=h,
-        json={"code": f"LOT-T-{int(time.time())}", "mine_id": 1, "ore_kind": "铜精矿", "gross_tonnes": 1000},
+        json={"code": f"LOT-T-{int(time.time())}", "mine_id": active_mine["id"],
+              "ore_kind": active_mine["ore_kind"], "gross_tonnes": 1000},
     ).json()
     sample = client.post(
         "/api/samples",

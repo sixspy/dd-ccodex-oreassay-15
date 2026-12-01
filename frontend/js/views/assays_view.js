@@ -1,6 +1,6 @@
 window.OAAssays = {
   props: ["refreshKey"],
-  data() { return { rows: [], err: "", loading: false, filter: "" }; },
+  data() { return { rows: [], err: "", loading: false, filter: "", inactiveMines: [] }; },
   computed: {
     filtered() {
       const q = this.filter.trim().toLowerCase();
@@ -13,7 +13,12 @@ window.OAAssays = {
   methods: {
     async load() {
       this.loading = true;
-      try { this.rows = await OAApi.assays(); this.err = ""; }
+      try {
+        const [rows, dash] = await Promise.all([OAApi.assays(), OAApi.dashboard()]);
+        this.rows = rows;
+        this.inactiveMines = dash.inactive_mine_codes || [];
+        this.err = "";
+      }
       catch (e) { this.err = e.message; }
       finally { this.loading = false; }
     },
@@ -31,6 +36,11 @@ window.OAAssays = {
       <h2 class="section-title">化验台账</h2>
       <input class="filter-input" v-model="filter" placeholder="筛选关键字…" />
     </div>
+    <section class="panel mine-off-banner" v-if="inactiveMines.length">
+      <h3>当班说明（oreassay-15 停矿开批闸案）</h3>
+      <p>停役矿山 <span v-for="c in inactiveMines" :key="c" class="status-pill st-inactive">{{ c }}</span>
+        批流止：禁止新开矿批、禁止新增取样；停矿山新批只可登记影子草案，复役后原子升正。</p>
+    </section>
     <div class="msg err" v-if="err">{{ err }}</div>
     <p class="hint" v-if="loading">加载中…</p>
     <div class="table-wrap" v-else>
@@ -47,7 +57,7 @@ window.OAAssays = {
     </div>
     <section class="panel help">
       <h3>业务提示</h3>
-      <p>矿批取样后须先封样冻结，才能出具正式品位证并回写交割吨位。</p>
+      <p>矿山停用后禁止新开矿批；矿批取样后须先封样冻结，才能出具正式品位证并回写交割吨位。</p>
       <p>扣湿锁定后方可交割；交割回写后方可发运放行。</p>
     </section>
   </div>`

@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from auth import current_user, require_roles
 from db import audit, connect, row_to_dict, rows_to_list, record_change
-from policies import require_lot_open
+from policies import require_lot_mine_active, require_lot_open
 
 router = APIRouter(prefix="/api/samples", tags=["samples"])
 
@@ -59,6 +59,7 @@ def get_sample(sample_id: int, user=Depends(current_user)):
 @router.post("")
 def register_sample(body: SampleBody, user=Depends(require_roles("assayer", "admin"))):
     with connect() as conn:
+        require_lot_mine_active(conn, body.lot_id)  # oreassay-15 跨表联检：停矿山批流止
         require_lot_open(conn, body.lot_id)
         if conn.execute("SELECT id FROM sample_seals WHERE code=?", (body.code,)).fetchone():
             raise HTTPException(409, "样品号重复")
@@ -83,6 +84,7 @@ def seal_sample(sample_id: int, user=Depends(require_roles("assayer", "admin")))
             raise HTTPException(404, "矿样不存在")
         if row["status"] != "draft":
             raise HTTPException(409, "仅草稿样可封样")
+        require_lot_mine_active(conn, row["lot_id"])  # oreassay-15：停矿山批流止
         require_lot_open(conn, row["lot_id"])
         now = time.time()
         conn.execute(

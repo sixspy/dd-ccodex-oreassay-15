@@ -2,7 +2,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIRS = {"node_modules", "__pycache__", ".git", ".pytest_cache", "data", "scripts"}
+SKIP_DIRS = {"node_modules", "__pycache__", ".git", ".pytest_cache", "data", "scripts", ".venv", "venv"}
 EXTS = {".py", ".js", ".html", ".css", ".vue"}
 
 

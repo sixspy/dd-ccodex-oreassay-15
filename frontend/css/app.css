@@ -264,3 +264,57 @@ body {
   body { background: #fff; color: #222; }
   .panel, .stat { border-color: #ccc; background: #fff; }
 }
+/* oreassay-15 停矿开批闸案 */
+.mine-off-banner {
+  border: 1px solid rgba(196, 95, 82, 0.55);
+  background: rgba(196, 95, 82, 0.08);
+  margin: 0.6rem 0;
+}
+.mine-off-banner h3 { color: #e8a099; margin-top: 0; }
+.status-pill {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-pill.st-inactive, .status-pill.st-suspended {
+  background: rgba(196, 95, 82, 0.18);
+  color: #f0b4ad;
+  border: 1px solid rgba(196, 95, 82, 0.5);
+}
+.status-pill.st-active {
+  background: rgba(77, 154, 106, 0.15);
+  color: #a9dcbb;
+  border: 1px solid rgba(77, 154, 106, 0.45);
+}
+.status-pill.st-shadow_draft {
+  background: rgba(201, 138, 61, 0.16);
+  color: #e8c79a;
+  border: 1px solid rgba(201, 138, 61, 0.5);
+}
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--slate-dim);
+}
+.form-grid input, .form-grid select {
+  background: #1a120e;
+  border: 1px solid #4a3628;
+  color: var(--slate);
+  padding: 0.42rem 0.55rem;
+  font: inherit;
+  font-size: 0.84rem;
+  min-width: 9rem;
+}
+.btn-sm { padding: 0.28rem 0.6rem; font-size: 0.78rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
